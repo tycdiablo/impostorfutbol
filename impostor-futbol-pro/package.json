@@ -1,0 +1,20 @@
+{
+  "name": "impostor-futbol-pro",
+  "version": "2.0.0",
+  "description": "Impostor Fútbol PRO: el juego del impostor futbolero con 46 categorías, 8 modos, modo local y fondos animados",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/smoke.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}
