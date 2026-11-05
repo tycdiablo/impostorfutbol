@@ -216,8 +216,12 @@
       h('h3', null, m.name),
       h('p', null, m.desc),
       h('span', { class: 'pill' }, `👥 ${m.minPlayers}+ jugadores`), ' ',
-      h('span', { class: 'pill' }, '🌐 Online'), ' ',
-      h('span', { class: 'pill' }, '📱 Local'))));
+      h('span', { class: 'pill' }, '🌐 Online'))));
+    list.appendChild(h('div', { class: 'card', style: 'margin:0' },
+      h('div', { style: 'font-size:2.6rem' }, '📱'),
+      h('h3', null, 'Modo local + Rondas Especiales'),
+      h('p', null, 'En un solo celular, como el original: elegís cuántos jugadores e impostores, si el impostor sabe que lo es, y podés activar Rondas Especiales (todos impostores, nadie impostor, todos menos uno, o todos con palabra distinta).'),
+      h('span', { class: 'pill' }, '📱 Local')));
   };
 
   // ------------------------------------------------------------ CALENTAMIENTO (TRIVIA)
@@ -464,15 +468,17 @@
   function settingsEditor(container, settings, editable, onChange, opts) {
     opts = opts || {};
     container.innerHTML = '';
-    container.appendChild(h('h3', null, editable ? '⚙️ Configuración' : '⚙️ Configuración (la elige el admin)'));
+    container.appendChild(h('h3', null, opts.title || (editable ? '⚙️ Configuración' : '⚙️ Configuración (la elige el admin)')));
     // Modos
-    container.appendChild(h('label', { class: 'field' }, 'Modo de juego'));
-    const mg = h('div', { class: 'mode-grid' });
-    Object.entries(D.MODES).forEach(([id, m]) => mg.appendChild(h('button', {
-      class: 'mode-card' + (settings.mode === id ? ' sel' : ''), disabled: !editable,
-      onclick: () => onChange({ mode: id })
-    }, h('span', { class: 'e' }, m.emoji), h('b', null, m.name), h('small', null, m.desc))));
-    container.appendChild(mg);
+    if (!opts.noModes) {
+      container.appendChild(h('label', { class: 'field' }, 'Modo de juego'));
+      const mg = h('div', { class: 'mode-grid' });
+      Object.entries(D.MODES).forEach(([id, m]) => mg.appendChild(h('button', {
+        class: 'mode-card' + (settings.mode === id ? ' sel' : ''), disabled: !editable,
+        onclick: () => onChange({ mode: id })
+      }, h('span', { class: 'e' }, m.emoji), h('b', null, m.name), h('small', null, m.desc))));
+      container.appendChild(mg);
+    }
 
     // Categorías
     const selected = new Set(settings.categories);
@@ -516,7 +522,7 @@
       ['maxRounds', '🔁 Rondas máximas', 1, 6, 1, ''],
       ['clueWords', '🔤 Palabras por pista', 1, 4, 1, '']
     ];
-    container.appendChild(h('label', { class: 'field' }, 'Tiempos y reglas'));
+    if (sliders.length) container.appendChild(h('label', { class: 'field' }, 'Tiempos y reglas'));
     sliders.forEach(([key, label, min, max, step, unit]) => {
       const out = h('output', null, settings[key] + unit);
       const input = h('input', { type: 'range', min, max, step, value: settings[key], disabled: !editable });

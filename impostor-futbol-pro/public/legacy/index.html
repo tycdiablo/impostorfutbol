@@ -1,152 +1,938 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Impostor Fútbol</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impostor Fútbol</title>
+<!-- Incluye las fuentes y íconos necesarios -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Bebas+Neue&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+:root {
+--color-primary: #004d98; /* Azul profundo como la camiseta */
+--color-secondary: #00bfff; /* Celeste */
+--color-accent: #fcd116; /* Dorado */
+--color-text-dark: #222;
+--color-text-light: #fff;
+--color-bg: #e0f7fa;
+--font-main: 'Bebas Neue', 'Inter', sans-serif;
+--font-secondary: 'Inter', 'Roboto', sans-serif;
+}
+
+body {
+font-family: var(--font-secondary);
+background: linear-gradient(135deg, var(--color-bg), #b3e5fc);
+color: var(--color-text-dark);
+display: flex;
+justify-content: center;
+align-items: center;
+min-height: 100vh;
+margin: 0;
+padding: 20px;
+box-sizing: border-box;
+background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.1"><path d="M50 0 L100 25 L100 75 L50 100 L0 75 L0 25 Z" fill="%23004d98"/><circle cx="50" cy="50" r="40" fill="%23fcd116" stroke="%2300bfff" stroke-width="5" fill-opacity="0.2"/></svg>');
+background-size: 50px;
+background-repeat: repeat;
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+transition: background 0.5s;
+}
+
+/* NUEVO: Estilo para la alarma del impostor */
+body.impostor-alarm {
+background: #800 !important; /* Rojo oscuro */
+}
+
+.container {
+background: rgba(255, 255, 255, 0.95);
+padding: 30px;
+border-radius: 20px;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+text-align: center;
+max-width: 500px;
+width: 100%;
+border: 5px solid var(--color-primary);
+position: relative;
+overflow: hidden;
+transition: transform 0.3s ease-out;
+}
+
+h1 {
+font-family: var(--font-main);
+font-size: clamp(2rem, 8vw, 4rem);
+color: var(--color-primary);
+text-shadow: 3px 3px 0 var(--color-secondary), 6px 6px 0 var(--color-accent);
+letter-spacing: 2px;
+margin-bottom: 20px;
+text-transform: uppercase;
+}
+
+h2 {
+font-family: var(--font-main);
+font-size: clamp(1.5rem, 6vw, 3rem);
+color: var(--color-text-dark);
+margin-bottom: 20px;
+}
+
+.screen {
+display: none;
+flex-direction: column;
+align-items: center;
+justify-content: flex-start;
+gap: 20px;
+padding: 10px;
+border: 2px solid var(--color-primary);
+border-radius: 15px;
+background: #fff;
+box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+opacity: 0;
+transform: translateY(20px);
+max-height: 80vh;
+overflow-y: auto;
+}
+
+.screen.active {
+display: flex;
+opacity: 1;
+transform: translateY(0);
+}
+
+.btn {
+font-family: var(--font-main);
+font-size: clamp(1.2rem, 5vw, 2rem);
+padding: 15px 30px;
+border: none;
+border-radius: 10px;
+cursor: pointer;
+text-transform: uppercase;
+letter-spacing: 1px;
+transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+width: 100%;
+max-width: 300px;
+color: var(--color-text-light);
+background: var(--color-primary);
+background-image: linear-gradient(to right, var(--color-primary) 0%, #0060c0 100%);
+border: 2px solid var(--color-text-light);
+}
+
+.btn:hover {
+transform: translateY(-3px);
+box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+background-image: linear-gradient(to right, #0060c0 0%, var(--color-primary) 100%);
+}
+
+.btn.secondary {
+background: var(--color-secondary);
+background-image: linear-gradient(to right, var(--color-secondary) 0%, #33c8ff 100%);
+margin-top: 10px;
+border: 2px solid var(--color-primary);
+}
+.small-btn {
+font-size: 1rem;
+max-width: 250px;
+padding: 10px 20px;
+margin: 15px auto 0 auto;
+}
+
+.option-group {
+width: 100%;
+padding: 15px 0;
+border-bottom: 1px dashed #ccc;
+}
+
+.count-controls {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 15px;
+margin-bottom: 10px;
+}
+
+.option-label {
+font-family: var(--font-secondary);
+font-size: 1.2rem;
+font-weight: 700;
+color: var(--color-text-dark);
+}
+
+.option-value {
+font-family: var(--font-main);
+font-size: 2.5rem;
+color: var(--color-primary);
+}
+
+.arrow-btn {
+background: transparent;
+border: none;
+cursor: pointer;
+color: var(--color-primary);
+font-size: 2rem;
+transition: transform 0.2s, color 0.2s;
+}
+
+.arrow-btn:hover {
+transform: scale(1.2);
+color: var(--color-accent);
+}
+
+/* Estilos para nombres de jugadores */
+#player-names-container {
+width: 100%;
+display: flex;
+flex-direction: column;
+gap: 10px;
+margin-top: 10px;
+}
+
+.player-name-input {
+width: 100%;
+padding: 10px;
+border: 2px solid var(--color-secondary);
+border-radius: 8px;
+font-size: 1rem;
+text-align: center;
+transition: border-color 0.2s;
+}
+
+.player-name-input:focus {
+outline: none;
+border-color: var(--color-primary);
+}
+/* Estilos para el selector de categoría */
+#category-selector {
+width: 100%;
+padding: 10px;
+border: 2px solid var(--color-primary);
+border-radius: 8px;
+font-size: 1.1rem;
+background-color: #f8f8f8;
+font-family: var(--font-secondary);
+cursor: pointer;
+}
+
+/* NUEVO: Estilos para grupo de checkboxes */
+.checkbox-group {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 15px;
+padding: 10px 20px;
+text-align: left;
+width: 100%;
+box-sizing: border-box;
+}
+.checkbox-group div {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.checkbox-group label {
+font-family: var(--font-secondary);
+font-size: 1.1rem;
+font-weight: 500;
+color: var(--color-text-dark);
+}
+.checkbox-group input[type="checkbox"] {
+width: 20px;
+height: 20px;
+cursor: pointer;
+}
+
+
+/* Pantalla de juego */
+.game-display {
+background-color: #f0f0f0;
+border: 4px solid var(--color-primary);
+border-radius: 15px;
+padding: 40px 20px;
+min-height: 200px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+width: 100%;
+box-sizing: border-box;
+box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+}
+#player-name-display {
+font-family: var(--font-main);
+font-size: clamp(2rem, 8vw, 4rem);
+color: var(--color-primary);
+animation: fadeIn 0.5s ease-out;
+}
+
+#word-display {
+font-family: var(--font-main);
+font-size: clamp(1.8rem, 7vw, 3.5rem);
+color: var(--color-text-dark);
+text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+text-transform: uppercase;
+text-align: center;
+animation: zoomIn 0.3s ease-out;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zoomIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+.hidden { display: none; }
+
+.impostor-text {
+color: var(--color-accent);
+animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+0% { transform: scale(1); }
+50% { transform: scale(1.05); }
+100% { transform: scale(1); }
+}
+/* Modal */
+.modal {
+display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%;
+overflow: auto; background-color: rgba(0,0,0,0.5); justify-content: center; align-items: center;
+}
+.modal-content {
+background-color: #fefefe; padding: 20px; border-radius: 10px; text-align: center;
+max-width: 400px; position: relative; box-shadow: 0 4px 10px rgba(0,0,0,0.2); animation: slideIn 0.3s ease-out;
+}
+@keyframes slideIn { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* Estilos de la pantalla final */
+#impostor-reveal-btn {
+margin-top: 15px;
+background-color: #d9534f;
+background-image: linear-gradient(to right, #d9534f 0%, #c9302c 100%);
+}
+
+#impostor-list {
+list-style: none;
+padding: 0;
+font-family: var(--font-secondary);
+font-size: 1.4rem;
+font-weight: bold;
+color: #c9302c; /* Rojo para los impostores */
+margin-top: 10px;
+}
+#end-message-final {
+font-size: 1.2rem;
+color: var(--color-text-dark);
+}
+/* NUEVO: Info de ronda especial */
+#special-round-info {
+font-size: 1.3rem;
+font-weight: bold;
+color: var(--color-primary);
+margin-top: 10px;
+}
+</style>
 </head>
 <body>
-    <div id="app">
-        <h1>Impostor Fútbol</h1>
 
-        <div id="username-screen">
-            <input type="text" id="username-input" placeholder="Elige tu nombre de usuario" maxlength="15">
-            <button id="set-username-btn">Jugar</button>
-        </div>
+<div class="container">
+<!-- Pantalla de inicio -->
+<div id="start-screen" class="screen active">
+<h1>Impostor Fútbol</h1>
+<p>Descubre el impostor entre tus amigos. ¡Que comience el partido!</p>
+<button id="start-game-btn" class="btn">Iniciar Partida</button>
+<a href="../" style="font-size:0.9rem;color:var(--color-primary)">Probá Impostor Fútbol PRO →</a>
+</div>
 
-        <div id="main-menu" class="hidden">
-            <button id="public-rooms-btn">Salas Públicas</button>
-            <button id="private-rooms-menu-btn">Sala Privada</button>
-            <button id="offline-btn">Modo Offline</button>
-            <p class="small-link"><a href="../">Ir a Impostor Fútbol PRO →</a></p>
-        </div>
+<!-- Pantalla de configuración -->
+<div id="config-screen" class="screen">
+<h2>Configuración</h2>
+<!-- Cantidad de jugadores -->
+<div class="option-group">
+<div class="count-controls">
+<button class="arrow-btn" id="players-minus" aria-label="Disminuir jugadores"><i class="fas fa-arrow-left"></i></button>
+<div>
+<div class="option-label">Jugadores</div>
+<div class="option-value" id="player-count-display">3</div>
+</div>
+<button class="arrow-btn" id="players-plus" aria-label="Aumentar jugadores"><i class="fas fa-arrow-right"></i></button>
+</div>
+<!-- Botón para alternar la visión de los inputs de nombre -->
+<button id="toggle-names-btn" class="btn secondary small-btn">Cambiar nombres de jugadores</button>
 
-        <div id="public-rooms-section" class="hidden">
-            <h2>Salas Públicas</h2>
-            <div id="public-rooms-list">
-                <p>Cargando salas...</p>
-            </div>
-            <button id="create-public-room-btn">Crear Sala Pública</button>
-            <button id="back-to-main-menu-from-public">Volver al Menú</button>
-        </div>
+<!-- Inputs de nombre de jugadores se inyectan aquí. Ocultos por defecto. -->
+<div id="player-names-container" class="hidden">
+</div>
+</div>
+<!-- Cantidad de impostores -->
+<div class="option-group">
+<div class="count-controls">
+<button class="arrow-btn" id="impostors-minus" aria-label="Disminuir impostores"><i class="fas fa-arrow-left"></i></button>
+<div>
+<div class="option-label">Impostores</div>
+<div class="option-value" id="impostor-count-display">1</div>
+</div>
+<button class="arrow-btn" id="impostors-plus" aria-label="Aumentar impostores"><i class="fas fa-arrow-right"></i></button>
+</div>
+</div>
 
-        <div id="private-rooms-menu" class="hidden">
-            <h2>Sala Privada</h2>
-            <button id="create-private-room-btn">Crear Sala Privada</button>
-            <input type="text" id="join-private-room-input" placeholder="Código de Sala">
-            <button id="join-private-room-btn">Unirse a Sala Privada</button>
-            <button id="back-to-main-menu-from-private">Volver al Menú</button>
-        </div>
+<!-- Selector de categoría -->
+<div class="option-group">
+<div class="option-label">Tema de la Palabra</div>
+<select id="category-selector">
+<option value="players">Jugadores de Fútbol</option>
+<option value="clubs">Clubes de Fútbol</option>
+<option value="clashroyale">Cartas de Clash Royale</option>
+<option value="f1Pilots">Pilotos de F1</option>
+<option value="alumnos3ro">Alumnos 3ro</option>
+<option value="genteColegio">Gente del Colegio</option>
+<option value="profes">Profesores</option>
+<option value="cosasCotidianas">Cosas Cotidianas (General)</option>
+<option value="tecnologia">Tecnología</option>
+<option value="hogar">Hogar y Muebles</option>
+<option value="cocina">Cocina</option>
+<option value="higiene">Higiene Personal</option>
+<option value="ropa">Ropa y Accesorios</option>
+<option value="utiles">Útiles Escolares</option>
+<option value="leyendas">Leyendas eternas</option>
+<option value="cracks">Cracks actuales</option>
+<option value="arqueros">Arqueros</option>
+<option value="jovenes">Jóvenes promesas</option>
+<option value="mujeres">Estrellas del fútbol femenino</option>
+<option value="mundialistas_ar">Campeones del mundo 2022</option>
+<option value="argentinos">Jugadores argentinos</option>
+<option value="brasilenos">Jugadores brasileños</option>
+<option value="espanoles">Jugadores españoles</option>
+<option value="uruguayos">Jugadores uruguayos</option>
+<option value="colombianos">Jugadores colombianos</option>
+<option value="chilenos">Jugadores chilenos</option>
+<option value="mexicanos">Jugadores mexicanos</option>
+<option value="franceses">Jugadores franceses</option>
+<option value="ingleses">Jugadores ingleses</option>
+<option value="italianos">Jugadores italianos</option>
+<option value="alemanes">Jugadores alemanes</option>
+<option value="portugueses">Jugadores portugueses</option>
+<option value="neerlandeses">Jugadores neerlandeses</option>
+<option value="africanos">Estrellas africanas</option>
+<option value="asiaticos">Estrellas de Asia y Oceanía</option>
+<option value="boca">Ídolos de Boca Juniors</option>
+<option value="river">Ídolos de River Plate</option>
+<option value="real_madrid">Jugaron en el Real Madrid</option>
+<option value="barcelona">Jugaron en el Barcelona</option>
+<option value="man_united">Leyendas del Manchester United</option>
+<option value="liverpool">Leyendas del Liverpool</option>
+<option value="premier">Leyendas de la Premier League</option>
+<option value="serie_a">Leyendas de la Serie A</option>
+<option value="bundesliga">Leyendas de la Bundesliga</option>
+<option value="entrenadores">Entrenadores (DT)</option>
+<option value="clubes_europa">Clubes de Europa</option>
+<option value="clubes_sudamerica">Clubes de Sudamérica</option>
+<option value="clubes_argentina">Clubes argentinos</option>
+<option value="clubes_resto">Clubes del resto del mundo</option>
+<option value="selecciones">Selecciones nacionales</option>
+<option value="estadios">Estadios</option>
+<option value="torneos">Competiciones y trofeos</option>
+<option value="mundiales">Mundiales de la historia</option>
+<option value="apodos">Apodos famosos</option>
+<option value="momentos">Momentos históricos</option>
+<option value="jugadas">Jugadas y términos</option>
+<option value="posiciones">Posiciones y roles</option>
+<option value="mascotas">Mascotas de Mundiales</option>
+<option value="equipamiento">Objetos del fútbol</option>
+<option value="videojuegos">Fútbol y cultura pop</option>
+<option value="comidas">Comidas</option>
+<option value="animales">Animales</option>
+<option value="profesiones">Profesiones</option>
+<option value="lugares">Lugares</option>
+<option value="brawlstars">Brawlers de Brawl Stars</option>
+<option value="nba">Jugadores de la NBA</option>
+<option value="tenistas">Tenistas</option>
+<option value="videojuegos_gen">Videojuegos</option>
+<option value="random">Al Azar</option>
+</select>
+</div>
 
-        <div id="room-lobby" class="hidden">
-            <h2 id="room-code-display">Código de Sala: <span id="room-code"></span></h2>
-            <p>Comparte este código para que tus amigos se unan.</p>
-            <button id="copy-invite-link-btn">Copiar Enlace de Invitación</button>
-            <p id="you-are-admin-message" class="hidden" style="color: yellow; font-weight: bold;">¡Eres el administrador de la sala!</p>
-            <h3>Jugadores en la Sala:</h3>
-            <ul id="players-in-room"></ul>
-            <h3>Categoría:</h3>
-            <select id="category-select" class="category-select"></select>
-            <p id="category-label" class="hidden"></p>
-            <button id="start-game-btn" disabled>EMPEZAR JUEGO</button>
-            <button id="leave-room-btn">Salir de la Sala</button>
-        </div>
+<!-- NUEVO: Opciones de Juego -->
+<div class="option-group checkbox-group">
+<div>
+<input type="checkbox" id="special-rounds-check">
+<label for="special-rounds-check">Habilitar Rondas Especiales</label>
+</div>
+<div>
+<input type="checkbox" id="impostor-knows-check" checked>
+<label for="impostor-knows-check">El impostor sabe que es impostor</label>
+</div>
+</div>
+<!-- FIN DE NUEVAS OPCIONES -->
 
-        <div id="game-screen" class="hidden">
-            <h2 id="game-status">Esperando que el juego comience...</h2>
-            <div id="player-role-display"></div>
-            <p id="role-category" class="role-category"></p>
-            <p id="timer-display"></p>
-            <p id="game-info-display" style="font-style: italic; margin-top: 10px;"></p>
+<button id="start-round-btn" class="btn">Iniciar Partida</button>
+</div>
 
-            <div id="clue-input-section" class="hidden">
-                <input type="text" id="clue-input" placeholder="Tu pista (1 o 2 palabras)" maxlength="20">
-                <button id="send-clue-btn">Enviar Pista</button>
-            </div>
-            <div id="clues-display">
-                <h3>Pistas:</h3>
-                <ul id="current-clues"></ul>
-            </div>
+<!-- Pantalla de juego (mostrar palabra) -->
+<div id="word-screen" class="screen">
+<h2 id="player-name-display">Es el turno de...</h2>
+<div class="game-display">
+<button id="show-word-btn" class="btn">Mostrar Palabra</button>
+<p id="word-display" class="hidden"></p>
+</div>
+<button id="next-player-btn" class="btn secondary">Siguiente Jugador</button>
+</div>
+<!-- Pantalla final -->
+<div id="end-screen" class="screen">
+<h2>¡Final de la Ronda!</h2>
+<p id="end-message-initial">Ahora es momento de discutir y votar. ¿Quién te pareció el más sospechoso?</p>
+<button id="impostor-reveal-btn" class="btn">Revelar Impostores</button>
+<div id="reveal-area" class="hidden">
+<p id="special-round-info" class="hidden"></p> <!-- NUEVO: Para info de ronda especial -->
+<p id="end-message-final">Los impostores eran:</p>
+<ul id="impostor-list"></ul>
+</div>
 
-            <div id="discussion-section" class="hidden">
-                <h3>Chat de Discusión:</h3>
-                <div id="chat-messages"></div>
-                <input type="text" id="chat-input" placeholder="Escribe tu mensaje..." maxlength="100">
-                <button id="send-chat-btn">Enviar Chat</button>
-            </div>
+<button id="play-again-btn" class="btn">Jugar de Nuevo</button>
+<button id="change-settings-btn" class="btn secondary">Cambiar Ajustes</button>
+</div>
 
-            <div id="voting-section" class="hidden">
-                <h3>Vota por el Impostor:</h3>
-                <div id="voting-options"></div>
-            </div>
+</div>
+<!-- Modal para mensajes de error o información -->
+<div id="message-modal" class="modal">
+<div class="modal-content">
+<p id="modal-text"></p>
+<button id="modal-close-btn" class="btn">Entendido</button>
+</div>
+</div>
 
-            <div id="vote-tie-section" class="hidden">
-                <h3>¡Empate en la votación! Cambia tu voto:</h3>
-                <p id="tie-candidates-info"></p>
-                <div id="tie-vote-options"></div>
-            </div>
+<!-- NUEVO: Audio de alarma (debe estar fuera del container) -->
+<!-- CAMBIA EL SRC por tu enlace de audio -->
+<audio id="alarm-sound" loop preload="none"></audio>
 
-            <div id="results-screen" class="hidden">
-                <h3>Resultados:</h3>
-                <p id="expelled-player-info"></p>
-                <p id="game-end-message"></p>
-                <button id="back-to-lobby-btn" class="hidden">Volver al Lobby</button>
-                <button id="exit-game-btn" class="hidden">Salir del Lobby</button>
-            </div>
-        </div>
 
-        <!-- ===================== MODO OFFLINE (un solo dispositivo) ===================== -->
-        <div id="offline-setup" class="hidden">
-            <h2>Modo Offline</h2>
-            <p>Un solo dispositivo: se lo van pasando para ver el rol, dar la pista y votar.</p>
-            <input type="text" id="offline-name-input" placeholder="Nombre del jugador" maxlength="15">
-            <button id="offline-add-btn">Agregar Jugador</button>
-            <h3>Jugadores:</h3>
-            <ul id="offline-players"></ul>
-            <h3>Categoría:</h3>
-            <select id="offline-category-select" class="category-select"></select>
-            <button id="offline-start-btn" disabled>EMPEZAR JUEGO</button>
-            <button id="offline-back-btn">Volver al Menú</button>
-        </div>
+<script src="../data.js"></script>
+<script>
+// --- BASE DE DATOS DE PALABRAS ---
+// Las listas vienen de ../data.js (Impostor Fútbol PRO): las mismas categorías del
+// original, ampliadas, más todas las categorías nuevas.
+const D = window.IMPOSTOR_DATA;
+const uniq = (arr) => Array.from(new Set(arr));
+const itemsOf = (filter) => D.CATEGORIES.filter(filter).reduce((acc, c) => acc.concat(c.items), []);
+const allWordLists = {};
+D.CATEGORIES.forEach(c => { allWordLists[c.id] = c.items.slice(); });
+// "Jugadores de Fútbol" = la lista original + TODOS los futbolistas nuevos
+allWordLists.players = uniq(D.BY_ID.players.items.concat(itemsOf(c => ['jugadores', 'paises', 'idolos'].includes(c.group) && c.id !== 'entrenadores')));
+// "Clubes de Fútbol" = la lista original + TODOS los clubes nuevos
+allWordLists.clubs = uniq(D.BY_ID.clubs.items.concat(itemsOf(c => c.group === 'clubes')));
 
-        <div id="offline-game" class="hidden">
-            <h2 id="off-status">Esperando que el juego comience...</h2>
-            <div id="off-role" class="role-display"></div>
-            <p id="off-role-category" class="role-category"></p>
-            <p id="off-timer"></p>
-            <p id="off-info" style="font-style: italic; margin-top: 10px;"></p>
-            <div id="off-actions"></div>
+// --- VARIABLES DE ESTADO ---
+let playerCount = 3;
+let impostorCount = 1;
+let playerNames = ["Jugador 1", "Jugador 2", "Jugador 3"]; // Inicialmente 3
+let impostorIndices = [];
+let wordForPlayers = "";
+let wordForImpostor = ""; // NUEVO: Para la palabra del impostor si no sabe
+let currentPlayerIndex = 0;
+let selectedCategory = "players";
+// NUEVAS variables de estado
+let enableSpecialRounds = false;
+let impostorKnows = true;
+let currentRoundType = "normal"; // "normal", "todosImpostores", "nadieImpostor", "todosMenosUno", "todosDistintos"
 
-            <div id="off-clue-section" class="hidden">
-                <input type="text" id="off-clue-input" placeholder="Tu pista (1 o 2 palabras)" maxlength="20">
-                <button id="off-send-clue-btn">Enviar Pista</button>
-            </div>
-            <div id="off-clues-display">
-                <h3>Pistas:</h3>
-                <ul id="off-clues"></ul>
-            </div>
+// --- REFERENCIAS DEL DOM ---
+const startScreen = document.getElementById('start-screen');
+const configScreen = document.getElementById('config-screen');
+const wordScreen = document.getElementById('word-screen');
+const endScreen = document.getElementById('end-screen');
 
-            <div id="off-voting-section" class="hidden">
-                <h3 id="off-voting-title">Vota por el Impostor:</h3>
-                <p id="off-tie-info"></p>
-                <div id="off-voting-options"></div>
-            </div>
+const startGameBtn = document.getElementById('start-game-btn');
+const playersMinusBtn = document.getElementById('players-minus');
+const playersPlusBtn = document.getElementById('players-plus');
+const impostorsMinusBtn = document.getElementById('impostors-minus');
+const impostorsPlusBtn = document.getElementById('impostors-plus');
+const startRoundBtn = document.getElementById('start-round-btn');
+const showWordBtn = document.getElementById('show-word-btn');
+const nextPlayerBtn = document.getElementById('next-player-btn');
+const playAgainBtn = document.getElementById('play-again-btn');
+const changeSettingsBtn = document.getElementById('change-settings-btn');
+const impostorRevealBtn = document.getElementById('impostor-reveal-btn');
+const toggleNamesBtn = document.getElementById('toggle-names-btn');
+const playerCountEl = document.getElementById('player-count-display');
+const impostorCountEl = document.getElementById('impostor-count-display');
+const playerNameDisplayEl = document.getElementById('player-name-display');
+const wordDisplayEl = document.getElementById('word-display');
+const playerNamesContainer = document.getElementById('player-names-container');
+const categorySelector = document.getElementById('category-selector');
+const revealArea = document.getElementById('reveal-area');
+const impostorListEl = document.getElementById('impostor-list');
+const endMessageInitialEl = document.getElementById('end-message-initial');
+const specialRoundInfoEl = document.getElementById('special-round-info'); // NUEVO
+const endMessageFinal = document.getElementById('end-message-final');
 
-            <div id="off-results" class="hidden">
-                <h3>Resultados:</h3>
-                <p id="off-expelled-info"></p>
-                <p id="off-end-message"></p>
-                <button id="off-continue-btn" class="hidden">Continuar</button>
-                <button id="off-back-lobby-btn" class="hidden">Volver al Lobby</button>
-                <button id="off-exit-btn" class="hidden">Salir del Lobby</button>
-            </div>
-        </div>
-    </div>
+const messageModal = document.getElementById('message-modal');
+const modalText = document.getElementById('modal-text');
+const modalCloseBtn = document.getElementById('modal-close-btn');
 
-    <script src="../config.js"></script>
-    <script src="../data.js"></script>
-    <script src="legacy.js"></script>
+// NUEVAS referencias del DOM
+const specialRoundsCheck = document.getElementById('special-rounds-check');
+const impostorKnowsCheck = document.getElementById('impostor-knows-check');
+const alarmSound = document.getElementById('alarm-sound');
+
+// --- FUNCIONES DE INTERFAZ ---
+function showMessage(message) {
+modalText.textContent = message;
+messageModal.style.display = 'flex';
+}
+modalCloseBtn.addEventListener('click', () => {
+messageModal.style.display = 'none';
+});
+
+function showScreen(screen) {
+document.querySelectorAll('.screen').forEach(s => {
+s.classList.remove('active');
+});
+screen.classList.add('active');
+}
+
+// NUEVO: Detener alarma (función de ayuda)
+function stopAlarm() {
+    document.body.classList.remove('impostor-alarm');
+    alarmSound.pause();
+    if (alarmSound.currentTime) {
+        alarmSound.currentTime = 0;
+    }
+}
+
+// --- LÓGICA DE CONFIGURACIÓN ---
+function renderPlayerNameInputs() {
+playerNamesContainer.innerHTML = '';
+// Asegura que playerNames tenga el tamaño correcto
+while (playerNames.length < playerCount) {
+playerNames.push(`Jugador ${playerNames.length + 1}`);
+}
+playerNames = playerNames.slice(0, playerCount);
+
+for (let i = 0; i < playerCount; i++) {
+const input = document.createElement('input');
+input.type = 'text';
+input.classList.add('player-name-input');
+input.placeholder = `Jugador ${i + 1}`;
+input.value = playerNames[i];
+input.dataset.index = i;
+input.addEventListener('input', (e) => {
+// Guarda el nombre en el array al escribir
+playerNames[i] = e.target.value.trim() || `Jugador ${i + 1}`;
+});
+playerNamesContainer.appendChild(input);
+}
+playerCountEl.textContent = playerCount;
+updateImpostorLimits();
+}
+
+function updateImpostorLimits() {
+// No hay límite máximo de impostores, solo deben ser menos que los jugadores
+if (impostorCount >= playerCount) {
+impostorCount = playerCount - 1;
+}
+// Mínimo 1 impostor si hay jugadores (mínimo 3 jugadores)
+if (playerCount > 1 && impostorCount < 1) {
+impostorCount = 1;
+}
+impostorCountEl.textContent = impostorCount;
+}
+
+// --- LÓGICA DE ASIGNACIÓN DEL JUEGO (MUY MODIFICADA) ---
+function setupGame() {
+    currentPlayerIndex = 0;
+    impostorIndices = [];
+    wordForPlayers = "";
+    wordForImpostor = "";
+    currentRoundType = "normal"; // Resetea el tipo de ronda
+    stopAlarm(); // Asegura que la alarma esté apagada al inicio
+    
+    // 1. Elegir la lista de palabras
+    let wordList;
+    if (selectedCategory === 'random') {
+        const allLists = Object.values(allWordLists);
+        wordList = allLists[Math.floor(Math.random() * allLists.length)];
+    } else {
+        wordList = allWordLists[selectedCategory];
+    }
+
+    // 2. Verificar Rondas Especiales
+    // (Probabilidad del 25% si está habilitado)
+    if (enableSpecialRounds && Math.random() < 0.25) {
+        const specialType = Math.floor(Math.random() * 4);
+        
+        switch (specialType) {
+            case 0: // Todos impostores
+                currentRoundType = "Todos Impostores";
+                impostorIndices = Array.from({length: playerCount}, (_, i) => i);
+                wordForImpostor = "IMPOSTOR";
+                wordForPlayers = "IMPOSTOR"; // Técnicamente no se usa
+                break;
+            case 1: // Nadie es impostor
+                currentRoundType = "Nadie es Impostor";
+                impostorIndices = [];
+                wordForPlayers = wordList[Math.floor(Math.random() * wordList.length)];
+                break;
+            case 2: // Todos menos uno impostor
+                currentRoundType = "Todos menos uno Impostor";
+                const luckyPlayer = Math.floor(Math.random() * playerCount);
+                impostorIndices = Array.from({length: playerCount}, (_, i) => i).filter(i => i !== luckyPlayer);
+                wordForPlayers = wordList[Math.floor(Math.random() * wordList.length)];
+                wordForImpostor = "IMPOSTOR";
+                break;
+            case 4: // Todos con palabra distinta
+            default: // Caso de respaldo
+                currentRoundType = "Todos con palabra distinta";
+                impostorIndices = []; // No hay impostores, solo caos
+                // La palabra se asignará en la pantalla de "mostrar palabra"
+                break;
+        }
+    } else {
+        // 3. Lógica de Ronda Normal (incluye "Impostor Sabe")
+        currentRoundType = "normal";
+        
+        // 3a. Elegir palabra para jugadores
+        const playerWordIndex = Math.floor(Math.random() * wordList.length);
+        wordForPlayers = wordList[playerWordIndex];
+
+        // 3b. Elegir palabra para impostor (si no sabe)
+        if (!impostorKnows) {
+            let impostorWordIndex = Math.floor(Math.random() * wordList.length);
+            // Asegurarse de que sea una palabra DIFERENTE
+            while (impostorWordIndex === playerWordIndex) {
+                impostorWordIndex = Math.floor(Math.random() * wordList.length);
+            }
+            wordForImpostor = wordList[impostorWordIndex];
+        } else {
+            wordForImpostor = "IMPOSTOR"; // Si el impostor SÍ sabe
+        }
+
+        // 3c. Asignar los impostores
+        const availablePlayerIndices = Array.from({length: playerCount}, (_, i) => i);
+        while (impostorIndices.length < impostorCount) {
+            const impostorIndex = availablePlayerIndices.splice(Math.floor(Math.random() * availablePlayerIndices.length), 1)[0];
+            impostorIndices.push(impostorIndex);
+        }
+    }
+}
+
+
+function updateWordScreenUI() {
+// Muestra SOLO el nombre del jugador actual
+playerNameDisplayEl.textContent = playerNames[currentPlayerIndex];
+// Restablece la pantalla para mostrar la palabra
+wordDisplayEl.textContent = "";
+wordDisplayEl.classList.add('hidden');
+showWordBtn.classList.remove('hidden');
+// Lógica para el último jugador
+if (currentPlayerIndex === playerCount - 1) {
+nextPlayerBtn.textContent = "Finalizar Ronda";
+} else {
+nextPlayerBtn.textContent = "Siguiente Jugador";
+}
+}
+// --- EVENT LISTENERS ---
+
+// Pantalla de inicio
+startGameBtn.addEventListener('click', () => {
+showScreen(configScreen);
+renderPlayerNameInputs();
+});
+// Botón para mostrar/ocultar los campos de nombres
+toggleNamesBtn.addEventListener('click', () => {
+playerNamesContainer.classList.toggle('hidden');
+const isHidden = playerNamesContainer.classList.contains('hidden');
+toggleNamesBtn.textContent = isHidden ? "Cambiar nombres de jugadores" : "Ocultar nombres";
+});
+
+// Controles de Jugadores
+playersMinusBtn.addEventListener('click', () => {
+if (playerCount > 3) {
+playerCount--;
+renderPlayerNameInputs();
+} else {
+showMessage("La cantidad mínima de jugadores es 3.");
+}
+});
+playersPlusBtn.addEventListener('click', () => {
+if (playerCount < 34) { // Límite más alto para más flexibilidad
+playerCount++;
+renderPlayerNameInputs();
+} else {
+showMessage("Límite de 34 jugadores alcanzado.");
+}
+});
+// Controles de Impostores
+impostorsMinusBtn.addEventListener('click', () => {
+if (impostorCount > 1) {
+impostorCount--;
+impostorCountEl.textContent = impostorCount;
+} else {
+showMessage("La cantidad mínima de impostores es 1.");
+}
+updateImpostorLimits();
+});
+impostorsPlusBtn.addEventListener('click', () => {
+if (impostorCount < playerCount - 1) {
+impostorCount++;
+impostorCountEl.textContent = impostorCount;
+} else {
+showMessage(`No puede haber ${playerCount} o más impostores si solo hay ${playerCount} jugadores.`);
+}
+updateImpostorLimits();
+});
+// Selector de Categoría
+categorySelector.addEventListener('change', (e) => {
+selectedCategory = e.target.value;
+});
+
+// NUEVO: Listeners para los checkboxes
+specialRoundsCheck.addEventListener('change', (e) => {
+    enableSpecialRounds = e.target.checked;
+});
+
+impostorKnowsCheck.addEventListener('change', (e) => {
+    impostorKnows = e.target.checked;
+});
+
+
+// Botón Iniciar Partida (Configuración)
+startRoundBtn.addEventListener('click', () => {
+// Validaciones
+if (impostorCount > 0 && (currentRoundType === "normal" || currentRoundType === "todosMenosUno")) {
+    if (playerCount <= impostorCount) {
+        showMessage("La cantidad de jugadores debe ser mayor que la de impostores.");
+        return;
+    }
+}
+if (playerCount < 3) {
+    showMessage("Debe haber al menos 3 jugadores.");
+    return;
+}
+
+// Recoger los nombres por última vez
+document.querySelectorAll('.player-name-input').forEach((input, index) => {
+playerNames[index] = input.value.trim() || `Jugador ${index + 1}`;
+});
+
+setupGame();
+updateWordScreenUI();
+showScreen(wordScreen);
+});
+
+// Botón Mostrar Palabra (LÓGICA MUY MODIFICADA)
+showWordBtn.addEventListener('click', () => {
+    const isImpostor = impostorIndices.includes(currentPlayerIndex);
+    
+    // Resetea estilos y alarma
+    wordDisplayEl.classList.remove('impostor-text');
+    stopAlarm();
+
+    // Caso 1: Ronda "Todos con palabra distinta"
+    if (currentRoundType === "Todos con palabra distinta") {
+        let wordList; // Obtener la lista de palabras de nuevo
+        if (selectedCategory === 'random') {
+            const allLists = Object.values(allWordLists);
+            wordList = allLists[Math.floor(Math.random() * allLists.length)];
+        } else {
+            wordList = allWordLists[selectedCategory];
+        }
+        wordDisplayEl.textContent = wordList[Math.floor(Math.random() * wordList.length)];
+    
+    // Caso 2: El jugador es Impostor
+    } else if (isImpostor) {
+        wordDisplayEl.textContent = wordForImpostor; // "IMPOSTOR" o palabra distinta
+        wordDisplayEl.classList.add('impostor-text');
+        
+        // ¡Activar alarma si las rondas especiales están habilitadas!
+        
+    // Caso 3: El jugador NO es Impostor (y no es ronda de "todos distintos")
+    } else {
+        wordDisplayEl.textContent = wordForPlayers;
+    }
+
+    wordDisplayEl.classList.remove('hidden');
+    showWordBtn.classList.add('hidden');
+});
+
+// Botón Siguiente Jugador / Finalizar Ronda
+nextPlayerBtn.addEventListener('click', () => {
+    stopAlarm(); // Detener alarma al pasar al siguiente jugador
+    
+    if (currentPlayerIndex < playerCount - 1) {
+        currentPlayerIndex++;
+        updateWordScreenUI();
+    } else {
+        // Último jugador vio su palabra
+        endMessageInitialEl.classList.remove('hidden');
+        impostorRevealBtn.classList.remove('hidden');
+        revealArea.classList.add('hidden');
+        specialRoundInfoEl.classList.add('hidden'); // Oculta info de ronda anterior
+        showScreen(endScreen);
+    }
+});
+
+// Botón Revelar Impostores
+impostorRevealBtn.addEventListener('click', () => {
+    stopAlarm(); // Detener alarma por si acaso
+
+    // Oculta el botón de revelación
+    impostorRevealBtn.classList.add('hidden');
+    endMessageInitialEl.classList.add('hidden');
+    
+    // Muestra el área de revelación
+    revealArea.classList.remove('hidden');
+    impostorListEl.innerHTML = '';
+
+    // NUEVO: Mostrar info de ronda especial
+    if (currentRoundType !== "normal") {
+        let specialText = `¡Ronda Especial: ${currentRoundType}!`;
+        if (currentRoundType === "Nadie es Impostor") {
+            specialText += " Todos tenían la palabra.";
+        } else if (currentRoundType === "Todos con palabra distinta") {
+            specialText += " Cada uno vio algo diferente.";
+        }
+        specialRoundInfoEl.textContent = specialText;
+        specialRoundInfoEl.classList.remove('hidden');
+    } else {
+        specialRoundInfoEl.classList.add('hidden');
+    }
+
+    // Genera la lista de nombres de impostores
+    if (impostorIndices.length > 0) {
+        endMessageFinal.textContent = "Los impostores eran:";
+        impostorIndices.forEach(index => {
+            const li = document.createElement('li');
+            li.textContent = playerNames[index];
+            impostorListEl.appendChild(li);
+        });
+    } else {
+        endMessageFinal.textContent = "¡No había impostores esta ronda!";
+    }
+});
+
+// Botón Jugar de Nuevo
+playAgainBtn.addEventListener('click', () => {
+    stopAlarm();
+    setupGame(); // Nueva ronda con la misma configuración
+    updateWordScreenUI();
+    showScreen(wordScreen);
+});
+
+// Botón Cambiar Ajustes
+changeSettingsBtn.addEventListener('click', () => {
+    stopAlarm();
+    renderPlayerNameInputs(); // Vuelve a cargar los inputs de nombre
+    showScreen(configScreen);
+});
+
+// --- INICIALIZACIÓN ---
+document.addEventListener('DOMContentLoaded', () => {
+    // Cargar estado inicial de los checkboxes
+    enableSpecialRounds = specialRoundsCheck.checked;
+    impostorKnows = impostorKnowsCheck.checked;
+
+    showScreen(startScreen);
+    renderPlayerNameInputs(); // Inicializa los inputs de nombre
+});
+
+</script>
 </body>
 </html>

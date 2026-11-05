@@ -23,8 +23,6 @@ app.get('/health', (req, res) => res.json({ ok: true, rooms: Object.keys(rooms).
 
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: ORIGINS, methods: ['GET', 'POST'] } });
-// Modo Legacy (reglas y pantallas del juego original) en el namespace /legacy
-require('./legacy-server.js')(io, DATA);
 
 // -----------------------------------------------------------------------------
 //  Constantes
@@ -34,7 +32,7 @@ const RECONNECT_GRACE_MS = 45000;
 const REACTIONS = ['😂', '🤔', '😱', '🔥', '👀', '🤡', '🐐', '⚽', '🟥', '🟨', '👏', '💀'];
 const DEFAULT_SETTINGS = {
   mode: 'clasico',
-  categories: DATA.CATEGORIES.map(c => c.id),
+  categories: DATA.CATEGORIES.filter(c => c.group !== 'colegio').map(c => c.id),
   clueTime: 30,
   discussTime: 60,
   voteTime: 30,

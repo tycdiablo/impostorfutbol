@@ -4,13 +4,16 @@ La versión mejorada de Impostor Fútbol: todos saben de qué futbolista (o club
 
 ## Qué trae de nuevo
 
-- **46 categorías** y **~2.250 palabras**, en 6 grupos:
+- **68 categorías** y **~3.350 palabras** (todas las del original, ampliadas, más muchas nuevas):
   - Jugadores: leyendas, cracks actuales, arqueros, jóvenes promesas, fútbol femenino, campeones del mundo 2022.
   - Por país: Argentina, Brasil, España, Uruguay, Colombia, Chile, México, Francia, Inglaterra, Italia, Alemania, Portugal, Países Bajos, África, Asia/Oceanía.
   - Ídolos de clubes: Boca, River, Real Madrid, Barcelona, Man United, Liverpool, Premier, Serie A, Bundesliga, entrenadores.
   - Clubes: Europa, Sudamérica, Argentina y el resto del mundo.
   - Selecciones y torneos: selecciones, estadios, trofeos, todos los Mundiales.
   - Cultura futbolera: apodos, momentos históricos, jugadas, posiciones, mascotas de Mundiales, objetos, fútbol y cultura pop.
+  - Juegos y otros deportes: Clash Royale, pilotos de F1, Brawl Stars, NBA, tenistas, videojuegos.
+  - Vida cotidiana: cosas cotidianas, tecnología, hogar, cocina, higiene, ropa, útiles, comidas, animales, profesiones, lugares.
+  - Colegio: alumnos de 3ro, gente del colegio y profesores (iguales al original; en las salas online vienen desactivadas por defecto).
 - **8 modos**: Clásico, Doble Impostor, Infiltrado, Relámpago, Caos, Solo Emojis, A Ciegas y Detective.
 - **Modo local** para jugar con un solo celular pasándolo de mano en mano. Funciona sin servidor.
 - **El impostor puede adivinar** la palabra en cualquier momento, y también tiene una última chance cuando lo expulsan.
@@ -25,9 +28,18 @@ La versión mejorada de Impostor Fútbol: todos saben de qué futbolista (o club
 
 ## 🕹️ Modo Legacy (`/legacy/`)
 
-Es el Impostor Fútbol original, igual que antes: las mismas pantallas, colores, textos y reglas (12 s para pensar, 30 s por pista, 45 s de discusión, 30 s de votación y 20 s de desempate). La diferencia es que usa todas las categorías nuevas: el admin elige en el lobby entre todas las categorías, un grupo o una sola.
+Es una copia exacta de **Palabras-Impostor-Futbol** (el juego original): mismas pantallas, colores, flechitas, rondas especiales y opción "el impostor sabe que es impostor". Las diferencias:
+- **Jugadores de Fútbol** y **Clubes de Fútbol** incluyen la lista original más todos los futbolistas y clubes nuevos.
+- El selector de "Tema de la Palabra" tiene las 14 categorías originales (ampliadas) y todas las nuevas.
+- Se arregló un bug del original: el botón "Revelar Impostores" tiraba un error y no mostraba nada.
 
-También trae un **Modo Offline** con el mismo estilo. Se juega en un solo dispositivo que se van pasando: cada uno mira su rol, escribe su pista en su turno y vota en secreto.
+## 📱 Modo local (PRO)
+
+Sigue el flujo del original:
+1. Elegís cuántos jugadores (3 a 34) y cuántos impostores, con flechas, y cambiás los nombres si querés.
+2. Elegís el tema de la palabra y las opciones: rondas especiales, si el impostor sabe que lo es y si ve la categoría.
+3. Cada jugador ve su palabra en una carta que se da vuelta y pasa el celular.
+4. Al final se discute (con reloj opcional) y se revelan los impostores.
 
 ## Cómo correrlo
 
