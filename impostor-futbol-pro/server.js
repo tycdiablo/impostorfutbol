@@ -23,6 +23,8 @@ app.get('/health', (req, res) => res.json({ ok: true, rooms: Object.keys(rooms).
 
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: ORIGINS, methods: ['GET', 'POST'] } });
+// Modo Legacy (reglas y pantallas del juego original) en el namespace /legacy
+require('./legacy-server.js')(io, DATA);
 
 // -----------------------------------------------------------------------------
 //  Constantes

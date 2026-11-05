@@ -23,6 +23,12 @@ La versión mejorada de Impostor Fútbol: todos saben de qué futbolista (o club
 - **Reconexión**: si se te bloquea el celular, tenés 45 segundos para volver sin perder la partida.
 - Ya no hace falta MongoDB: toda la base está en `public/data.js`.
 
+## 🕹️ Modo Legacy (`/legacy/`)
+
+Es el Impostor Fútbol original, igual que antes: las mismas pantallas, colores, textos y reglas (12 s para pensar, 30 s por pista, 45 s de discusión, 30 s de votación y 20 s de desempate). La diferencia es que usa todas las categorías nuevas: el admin elige en el lobby entre todas las categorías, un grupo o una sola.
+
+También trae un **Modo Offline** con el mismo estilo. Se juega en un solo dispositivo que se van pasando: cada uno mira su rol, escribe su pista en su turno y vota en secreto.
+
 ## Cómo correrlo
 
 ```bash
