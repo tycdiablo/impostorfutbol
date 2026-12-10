@@ -283,9 +283,16 @@ function startRound(room) {
   g.result = null;
   g.votes = {};
   const alive = alivePlayers(room).map(p => p.cid);
-  // Rota quién empieza cada ronda
-  const off = (g.startOffset + g.round - 1) % alive.length;
-  g.order = alive.slice(off).concat(alive.slice(0, off));
+  if (g.round === 1 || !g.order || !g.order.length) {
+    // El orden de la primera ronda queda fijo para toda la partida.
+    const off = (g.startOffset || 0) % alive.length;
+    g.order = alive.slice(off).concat(alive.slice(0, off));
+  } else {
+    // Rondas siguientes: mismo orden, solo salen los que ya no están vivos.
+    const aliveSet = new Set(alive);
+    g.order = g.order.filter(cid => aliveSet.has(cid));
+    alive.forEach(cid => { if (!g.order.includes(cid)) g.order.push(cid); });
+  }
   g.turnIdx = 0;
   systemMsg(room, `🔁 Ronda ${g.round} de ${g.maxRounds}: ¡a dar pistas!`);
   nextClueTurn(room, true);
@@ -768,9 +775,7 @@ io.on('connection', (socket) => {
     if (!msg) return;
     const g = room.game;
     const playing = g && g.phase !== 'over';
-    if (playing && me.alive && ['clues', 'reveal'].includes(g.phase)) {
-      return socket.emit('toast', { type: 'info', text: 'El chat se abre en la discusión. ¡Ahora toca dar pistas! 🤫' });
-    }
+    // Chat disponible en todas las fases (lobby, revelar, pistas, discusión, votación…).
     const ghost = playing && !me.alive;
     const m = { name: me.name, avatar: me.avatar, color: me.color, text: msg, ghost, t: now };
     if (ghost) {
