@@ -4,14 +4,14 @@ La versión mejorada de Impostor Fútbol: todos saben de qué futbolista (o club
 
 ## Qué trae de nuevo
 
-- **68 categorías** y **~3.350 palabras** (todas las del original, ampliadas, más muchas nuevas):
+- **69 categorías** y **~3.390 palabras** (todas las del original, ampliadas, más muchas nuevas):
   - Jugadores: leyendas, cracks actuales, arqueros, jóvenes promesas, fútbol femenino, campeones del mundo 2022.
   - Por país: Argentina, Brasil, España, Uruguay, Colombia, Chile, México, Francia, Inglaterra, Italia, Alemania, Portugal, Países Bajos, África, Asia/Oceanía.
   - Ídolos de clubes: Boca, River, Real Madrid, Barcelona, Man United, Liverpool, Premier, Serie A, Bundesliga, entrenadores.
   - Clubes: Europa, Sudamérica, Argentina y el resto del mundo.
   - Selecciones y torneos: selecciones, estadios, trofeos, todos los Mundiales.
   - Cultura futbolera: apodos, momentos históricos, jugadas, posiciones, mascotas de Mundiales, objetos, fútbol y cultura pop.
-  - Juegos y otros deportes: Clash Royale, pilotos de F1, Brawl Stars, NBA, tenistas, videojuegos.
+  - Juegos y otros deportes: Clash Royale, pilotos de F1, Pilotos CM (los 45 pilotos históricos de CM, categoría separada), Brawl Stars, NBA, tenistas, videojuegos.
   - Vida cotidiana: cosas cotidianas, tecnología, hogar, cocina, higiene, ropa, útiles, comidas, animales, profesiones, lugares.
   - Colegio: alumnos de 3ro, gente del colegio y profesores (iguales al original; en las salas online vienen desactivadas por defecto).
 - **8 modos**: Clásico, Doble Impostor, Infiltrado, Relámpago, Caos, Solo Emojis, A Ciegas y Detective.
@@ -52,10 +52,11 @@ npm test         # simula partidas completas de cada modo con bots
 
 ## Deploy
 
-- **Todo en Render** (lo más fácil): apuntá el servicio a la carpeta `impostor-futbol-pro`, con build `npm install` y start `npm start`. El mismo servidor sirve la web.
+- **Todo en Render** (lo más fácil): apuntá el servicio a la carpeta `impostor-futbol-pro`, con build `npm install` y start `npm start`. El mismo servidor sirve la web. También está el blueprint `render.yaml` en la raíz del repo, que crea el servicio solo.
 - **Web en Netlify + servidor en Render**: publicá `impostor-futbol-pro/public` en Netlify y en `public/config.js` poné
   `window.IMPOSTOR_SERVER_URL = 'https://tu-servidor.onrender.com';`
   Si querés restringir orígenes, definí `ALLOWED_ORIGINS=https://tu-sitio.netlify.app` en Render.
+  ⚠️ Si la web está en Netlify y `IMPOSTOR_SERVER_URL` quedó vacío, las salas públicas dicen "sin conexión": el navegador busca el Socket.IO en Netlify, donde no hay servidor. O desplegás todo junto en Render (y dejás `config.js` vacío) o ponés la URL del servidor en `config.js`.
 
 ## Agregar palabras o categorías
 

@@ -297,9 +297,20 @@
     });
   }
 
+  let pendingAction = null;
+
+  function socketOpts() {
+    // Timeout largo y reintentos: un servidor gratuito (ej: Render) puede tardar
+    // hasta ~1 minuto en despertar desde cero la primera vez.
+    return { reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 1000, reconnectionDelayMax: 5000, timeout: 30000 };
+  }
+
   function connect() {
+    if (socket) return;
     loadSocketIO().then(() => {
-      socket = SERVER ? window.io(SERVER) : window.io();
+      if (socket) return;
+      const opts = socketOpts();
+      socket = SERVER ? window.io(SERVER, opts) : window.io(opts);
       bindSocket();
     }).catch(() => setConn(false, 'sin servidor online (el modo local funciona igual)'));
   }
@@ -309,9 +320,25 @@
     pendingRoom = code;
   }
 
-  function needOnline() {
-    if (!socket || !socket.connected) { FX.toast('No hay conexión con el servidor. Probá el modo local 📱', 'error'); return false; }
-    return true;
+  // Si ya estamos conectados (y el servidor nos saludó), ejecuta ya.
+  // Si no, reintenta conectar y encola la acción: se ejecuta sola apenas
+  // llega el 'welcome' (ver bindSocket), en vez de fallar al toque — esto pasa
+  // mucho cuando el servidor está dormido y tarda en despertar.
+  function needOnline(action) {
+    if (socket && socket.connected && socket.helloDone) { if (action) action(); return true; }
+    if (!socket) connect();
+    else if (!socket.connected) socket.connect();
+    if (action) pendingAction = action;
+    setConn(false, 'conectando con el servidor…');
+    FX.toast('Conectando con el servidor… esperá unos segundos ⏳', 'info');
+    return false;
+  }
+
+  function showRoomsOffline() {
+    const box = $('public-rooms');
+    if (!box) return;
+    box.innerHTML = '';
+    box.appendChild(h('p', { class: 'muted' }, '📡 Sin conexión con el servidor por ahora. Tocá 🔄 para reintentar (si recién despierta puede tardar hasta 1 minuto).'));
   }
 
   function bindSocket() {
@@ -320,12 +347,13 @@
       socket.helloDone = false;
       if (profile.name) socket.emit('hello', profile);
     });
-    socket.on('disconnect', () => { setConn(false, 'reconectando…'); });
-    socket.on('connect_error', () => setConn(false, 'sin servidor online (el modo local funciona igual)'));
+    socket.on('disconnect', () => { setConn(false, 'reconectando…'); showRoomsOffline(); });
+    socket.on('connect_error', () => { setConn(false, 'sin servidor online (el modo local funciona igual)'); showRoomsOffline(); });
     socket.on('welcome', (w) => {
       socket.helloDone = true;
       clockOffset = w.serverNow - Date.now();
       if (pendingRoom && profile.name) { const c = pendingRoom; pendingRoom = null; socket.emit('join room', c); }
+      if (pendingAction) { const a = pendingAction; pendingAction = null; a(); }
     });
     socket.on('toast', (t) => FX.toast(t.text, t.type));
     socket.on('public rooms', renderPublicRooms);
@@ -353,20 +381,25 @@
     list.forEach(r => box.appendChild(h('div', { class: 'room-item' },
       h('span', { class: 'av' }, r.hostAvatar),
       h('div', { class: 'info' }, h('b', null, `Sala de ${r.host}`), h('div', { class: 'muted small' }, `${D.MODES[r.mode].emoji} ${D.MODES[r.mode].name} · ${r.categories} categorías · ${r.count}/${r.max} 👥`)),
-      h('button', { class: 'btn primary sm', onclick: () => needOnline() && socket.emit('join room', r.id) }, 'Entrar'))));
+      h('button', { class: 'btn primary sm', onclick: () => needOnline(() => socket.emit('join room', r.id)) }, 'Entrar'))));
   }
 
-  $('quick-play-btn').onclick = () => needOnline() && socket.emit('quick play');
-  $('create-private-btn').onclick = () => needOnline() && socket.emit('create room', { isPublic: false });
-  $('create-public-btn').onclick = () => needOnline() && socket.emit('create room', { isPublic: true });
+  $('quick-play-btn').onclick = () => needOnline(() => socket.emit('quick play'));
+  $('create-private-btn').onclick = () => needOnline(() => socket.emit('create room', { isPublic: false }));
+  $('create-public-btn').onclick = () => needOnline(() => socket.emit('create room', { isPublic: true }));
   $('join-code-btn').onclick = () => {
     const code = $('join-code-input').value.trim().toUpperCase();
     if (!code) return FX.shake($('join-code-input'));
-    if (needOnline()) socket.emit('join room', code);
+    needOnline(() => socket.emit('join room', code));
   };
   $('join-code-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('join-code-btn').click(); });
-  $('refresh-rooms-btn').onclick = () => needOnline() && socket.emit('get public rooms');
-  screenHooks.online = () => { if (socket && socket.connected) socket.emit('get public rooms'); };
+  $('refresh-rooms-btn').onclick = () => needOnline(() => socket.emit('get public rooms'));
+  screenHooks.online = () => {
+    if (socket && socket.connected && socket.helloDone) return socket.emit('get public rooms');
+    if (!socket) connect();
+    else if (!socket.connected) socket.connect();
+    showRoomsOffline();
+  };
 
   function leaveRoom() {
     if (!S) return go('online');

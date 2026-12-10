@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: impostor-futbol-pro
+    runtime: node
+    rootDir: impostor-futbol-pro
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    plan: free
